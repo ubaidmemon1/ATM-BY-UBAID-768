@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Colorful Rupees Note Calculator</title>
+  <style>
+    :root{
+      --bg:#fef6ff;
+      --card:#ffffff;
+      --accent:#ff4081;
+      --accent2:#3f51b5;
+      --muted:#555;
+    }
+    *{box-sizing:border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif;}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(135deg,#f6d365 0%, #fda085 100%);
+      padding:20px;
+    }
+    .container{
+      width:100%;
+      max-width:720px;
+      background:var(--card);
+      border-radius:16px;
+      box-shadow:0 12px 40px rgba(0,0,0,0.15);
+      padding:24px;
+      background:linear-gradient(180deg,#fff,#f9f9ff);
+    }
+    h1{
+      margin:0 0 8px 0; 
+      font-size:24px; 
+      color:var(--accent2);
+      text-align:center;
+    }
+    p.lead{
+      margin:0 0 18px 0; 
+      color:var(--muted); 
+      font-size:15px; 
+      text-align:center;
+    }
+    .row{
+      display:flex; 
+      gap:12px; 
+      flex-wrap:wrap; 
+      margin-bottom:16px;
+    }
+    .input-group{flex:1; min-width:180px;}
+    label{
+      display:block; 
+      font-size:13px; 
+      margin-bottom:6px; 
+      color:var(--accent2);
+    }
+    input[type="number"]{
+      width:100%;
+      padding:12px 10px;
+      border-radius:8px;
+      border:2px solid var(--accent2);
+      font-size:16px;
+      outline:none;
+      transition:0.3s;
+    }
+    input[type="number"]:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 8px rgba(255,64,129,0.5);
+    }
+    .btns{
+      display:flex; 
+      gap:10px; 
+      align-items:center; 
+      margin-bottom:12px;
+    }
+    button{
+      padding:10px 16px;
+      border-radius:8px;
+      border:0;
+      cursor:pointer;
+      font-size:15px;
+      font-weight:600;
+      transition:0.3s;
+    }
+    .btn-primary{
+      background:linear-gradient(135deg,#ff4081,#ff6e40);
+      color:#fff;
+    }
+    .btn-primary:hover{
+      transform:scale(1.05);
+    }
+    .btn-secondary{
+      background:linear-gradient(135deg,#3f51b5,#2196f3);
+      color:#fff;
+    }
+    .btn-secondary:hover{
+      transform:scale(1.05);
+    }
+    .result{
+      margin-top:12px;
+      padding:14px;
+      border-radius:12px;
+      background:linear-gradient(135deg,#e3f2fd,#fce4ec);
+      border:2px dashed var(--accent2);
+    }
+    .denom-list{
+      display:flex; 
+      flex-direction:column; 
+      gap:8px; 
+      margin-top:8px;
+    }
+    .denom-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:10px 12px;
+      border-radius:10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      font-size:15px;
+      color:#333;
+    }
+    /* alternating colorful notes */
+    .denom-item:nth-child(1){background:linear-gradient(135deg,#ff9a9e,#fad0c4); color:#222;}
+    .denom-item:nth-child(2){background:linear-gradient(135deg,#a18cd1,#fbc2eb); color:#222;}
+    .denom-item:nth-child(3){background:linear-gradient(135deg,#84fab0,#8fd3f4); color:#222;}
+    .denom-item:nth-child(4){background:linear-gradient(135deg,#ffecd2,#fcb69f); color:#222;}
+    .denom-item:nth-child(5){background:linear-gradient(135deg,#fddb92,#d1fdff); color:#222;}
+    .denom-item:nth-child(6){background:linear-gradient(135deg,#cfd9df,#e2ebf0); color:#222;}
+    .denom-item:nth-child(7){background:linear-gradient(135deg,#f6d365,#fda085); color:#222;}
+    .muted{color:var(--muted); font-size:14px; font-style:italic;}
+    .note-count{font-weight:700; color:#d50000;}
+    .footer{
+      margin-top:16px; 
+      font-size:13px; 
+      color:#444; 
+      text-align:center;
+    }
+    @media (max-width:520px){
+      .row{flex-direction:column;}
+      body{padding:12px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main" aria-labelledby="title">
+    <h1 id="title">ATM BY MUHAMMAD-UBAID</h1>
+    <p class="lead">Enter an amount, and it will show how many notes of each denomination are required.</p>
+
+    <div class="row">
+      <div class="input-group">
+        <label for="amount">Amount (Rupees)</label>
+        <input id="amount" type="number" inputmode="numeric" min="0" step="1" placeholder="Example: 6680" />
+      </div>
+
+      <div style="min-width:170px;">
+        <label>&nbsp;</label>
+        <div class="btns">
+          <button id="calcBtn" class="btn-primary">Calculate</button>
+          <button id="clearBtn" class="btn-secondary">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="result" class="result" aria-live="polite" style="display:none;">
+      <div id="summary" class="muted">No result yet — enter an amount and press "Calculate".</div>
+      <div id="denomList" class="denom-list" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="footer">
+      Note: If the amount is not divisible by 10, the remaining balance will also be shown.
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const denominations = [
+        { name: '5000', value: 5000 },
+        { name: '1000', value: 1000 },
+        { name: '500', value: 500 },
+        { name: '100', value: 100 },
+        { name: '50', value: 50 },
+        { name: '20', value: 20 },
+        { name: '10', value: 10 }
+      ];
+
+      const amountInput = document.getElementById('amount');
+      const calcBtn = document.getElementById('calcBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const resultBox = document.getElementById('result');
+      const denomList = document.getElementById('denomList');
+      const summary = document.getElementById('summary');
+
+      function formatNumber(n){ return n.toLocaleString('en-US'); }
+
+      function calculate(amount){
+        amount = Math.floor(Number(amount) || 0);
+        const original = amount;
+        const breakdown = [];
+
+        for(const d of denominations){
+          const cnt = Math.floor(amount / d.value);
+          breakdown.push({ denom: d.value, count: cnt });
+          amount -= cnt * d.value;
+        }
+
+        return { original, remainder: amount, breakdown };
+      }
+
+      function render(result){
+        denomList.innerHTML = '';
+        summary.textContent = `Breakdown for ${formatNumber(result.original)} rupees:`;
+        for(const b of result.breakdown){
+          if(b.count > 0){
+            const div = document.createElement('div');
+            div.className = 'denom-item';
+            div.innerHTML = `<span>Rs. ${b.denom} note(s)</span><span class="note-count">${b.count}</span>`;
+            denomList.appendChild(div);
+          }
+        }
+        if(result.remainder > 0){
+          const div = document.createElement('div');
+          div.className = 'denom-item';
+          div.innerHTML = `<span>Remaining</span><span class="note-count">Rs. ${result.remainder}</span>`;
+          denomList.appendChild(div);
+        }
+        resultBox.style.display = 'block';
+      }
+
+      calcBtn.addEventListener('click',()=>{
+        const amount = amountInput.value;
+        if(amount === '' || Number(amount) < 0){
+          alert('Please enter a valid amount!');
+          return;
+        }
+        const result = calculate(amount);
+        render(result);
+      });
+
+      clearBtn.addEventListener('click',()=>{
+        amountInput.value = '';
+        resultBox.style.display = 'none';
+        denomList.innerHTML = '';
+        summary.textContent = 'No result yet — enter an amount and press "Calculate".';
+      });
+    })();
+  </script>
+</body>
+</html>
